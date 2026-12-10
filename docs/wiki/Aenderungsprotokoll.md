@@ -1,5 +1,8 @@
 # Änderungsprotokoll
 
+## Dokumentation, 2026-12-10 (ohne neue Version)
+- README nach dem Anfänger-Standard umgebaut: Kurz erklärt, Steckbrief, Prüfen, Fehlertabelle, «Nachbauen ohne KI», Begriffe, Aufbau des Repos. Der bisherige Inhalt (Roadmap, Fragen, Mitmachen) bleibt. Die App selbst ist unverändert (0.2.0), Tests und Schlüssel-Check laufen grün.
+
 ## 0.2.0 – Prüfung gehärtet
 Eine Prüfung im November 2026 hat Fälle gefunden, in denen die App fälschlich Grün zeigte. Diese Version schliesst sie. Die Grundregel bleibt: lieber zu streng als zu bequem.
 
