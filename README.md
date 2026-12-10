@@ -1,8 +1,15 @@
+# AllergyGuard
+
+> **Stand geprüft:** 2026-12-10, README gegen die Dateien im Repo abgeglichen, `node --test` (60 Tests) und `node tools/check-secrets.mjs` laufen grün
+> **Status:** läuft (2026-12-10), Version 0.2.0 auf GitHub Pages, Phase 1 fertig, weitere Phasen geplant
+
+## Kurz erklärt
+
+AllergyGuard ist eine kleine App fürs Handy, die Lebensmittel auf Allergene prüft. Man scannt den Strichcode oder fotografiert die Zutatenliste und sieht sofort, ob zum Beispiel Milch drin ist, und warum die App so entscheidet. Dazu gibt es eine Karte in der Landessprache, die man im Restaurant zeigen kann. Die App ist gratis, braucht kein Konto und funktioniert grösstenteils ohne Internet.
+
 <div align="center">
 
 <img src="docs/screenshots/banner.png" alt="AllergyGuard – Schnell wissen, was auf den Teller darf" width="100%">
-
-# AllergyGuard
 
 **Barcode scannen, Zutaten fotografieren, Allergie-Karte zeigen.**<br>
 Für Eltern, Familien und alle, die mit einer Lebensmittelallergie unterwegs sind.
@@ -21,13 +28,7 @@ Für Eltern, Familien und alle, die mit einer Lebensmittelallergie unterwegs sin
 
 ---
 
-## Warum es AllergyGuard gibt
-
-AllergyGuard entstand im Alltag einer Familie mit einem Kind mit **Milcheiweiss-Allergie**. Jede Packung umdrehen, jede Zutatenliste Wort für Wort lesen und im Ausland raten, ob *suero lácteo*, *latticello* oder *γάλα* Milch bedeutet: Das kostet Nerven. Dazu kommt, dass sich die Empfindlichkeit ändern kann. Eine Zeit lang sind sogar Spuren tabu, später sind sie okay.
-
-AllergyGuard nimmt diese Arbeit ab. Es ist ehrlich, wenn es etwas nicht weiss, und zeigt immer, **warum** es zu seinem Ergebnis kommt.
-
-## So funktioniert's
+## So sieht es aus
 
 <table>
 <tr>
@@ -37,7 +38,42 @@ AllergyGuard nimmt diese Arbeit ab. Es ist ehrlich, wenn es etwas nicht weiss, u
 </tr>
 </table>
 
-## Was die App kann
+So hängen die Teile zusammen:
+
+```mermaid
+flowchart LR
+    A["Barcode scannen<br>oder Zutaten fotografieren"] --> B["Zutatentext<br>(Open Food Facts oder Texterkennung auf dem Handy)"]
+    B --> C["Prüflogik<br>(src/core, Wörterlisten in data/)"]
+    C --> D["Ergebnis mit Begründung<br>rot, gelb, grün, keine Daten"]
+    D --> E["Allergie-Karte<br>in der Landessprache"]
+    F["Profile und Verlauf<br>nur auf dem Handy"] --- C
+```
+
+## Steckbrief
+
+| | |
+|---|---|
+| Art | Web-App (PWA), lässt sich wie eine App auf den Home-Bildschirm legen |
+| Läuft wo | GitHub Pages, veröffentlicht von der Action «Tests & Veröffentlichen» bei jedem Push auf `main` |
+| Adresse | <https://gsb-deleven.github.io/AllergyGuard/> |
+| Technik | reines JavaScript, HTML und CSS, kein Framework, kein Build-Schritt. Bibliotheken liegen in `vendor/` (Tesseract.js für die Texterkennung, ZXing für Barcodes) |
+| Daten | Profile, Verlauf und Einstellungen nur auf dem Handy (Browser-Speicher). Produktdaten von [Open Food Facts](https://world.openfoodfacts.org). Wörterlisten in `data/` |
+| Zugangsdaten | Keine nötig. Es gibt keinen Server und keine Schlüssel im Repo (`node tools/check-secrets.mjs` prüft das) |
+| Version | 0.2.0, an drei Stellen: `package.json`, `APP_VERSION` in `sw.js`, `VERSION` in `src/ui/views/info.js` |
+| Lizenz | MIT |
+
+## So benutzt du es
+
+### Installieren in 30 Sekunden
+
+1. **[Diesen Link](https://gsb-deleven.github.io/AllergyGuard/) am iPhone in Safari öffnen.** Auf Android: Chrome.
+2. Unten auf **Teilen** tippen (Quadrat mit Pfeil), dann **„Zum Home-Bildschirm“**.
+3. Die App vom Home-Bildschirm starten und das Profil einrichten.
+4. Einmal im WLAN: **Info → „Für unterwegs vorbereiten“**, damit auch das Zutaten-Foto offline klappt.
+
+Die ausführliche Anleitung mit Bildern steht im **[Wiki](https://github.com/GSB-Deleven/AllergyGuard/wiki)**.
+
+### Was die App kann
 
 | | Funktion | Beschreibung |
 |---|---|---|
@@ -63,7 +99,7 @@ AllergyGuard nimmt diese Arbeit ab. Es ist ehrlich, wenn es etwas nicht weiss, u
 </p>
 </details>
 
-## Die fünf Ergebnisse
+### Die fünf Ergebnisse
 
 | Anzeige | Bedeutung |
 |---|---|
@@ -75,16 +111,116 @@ AllergyGuard nimmt diese Arbeit ab. Es ist ehrlich, wenn es etwas nicht weiss, u
 
 > **Grundregel:** Im Zweifel gilt immer das strengere Ergebnis. „Laktosefrei“ ist zum Beispiel nie eine Entwarnung für Milcheiweiss, denn laktosefreie Milch ist immer noch Milch.
 
-## 📲 Installation in 30 Sekunden
+## So prüfst du, ob es läuft
 
-1. **[Diesen Link](https://gsb-deleven.github.io/AllergyGuard/) am iPhone in Safari öffnen.** Auf Android: Chrome.
-2. Unten auf **Teilen** tippen (Quadrat mit Pfeil), dann **„Zum Home-Bildschirm“**.
-3. Die App vom Home-Bildschirm starten und das Profil einrichten.
-4. Einmal im WLAN: **Info → „Für unterwegs vorbereiten“**, damit auch das Zutaten-Foto offline klappt.
+- Der Link <https://gsb-deleven.github.io/AllergyGuard/> öffnet die Startseite mit dem Scan-Knopf.
+- Unter **Info** steht die Version. Sie muss zur Version in diesem README (0.2.0) passen.
+- Auf GitHub unter [Actions](https://github.com/GSB-Deleven/AllergyGuard/actions) muss der letzte Lauf «Tests & Veröffentlichen» grün sein.
+- Auf dem eigenen Rechner: `node --test` meldet «fail 0» und `node tools/check-secrets.mjs` meldet keine Schlüssel.
 
-Die ausführliche Anleitung mit Bildern steht im **[Wiki](https://github.com/GSB-Deleven/AllergyGuard/wiki)**.
+## Wenn es kaputt ist
 
-## 🗺️ Roadmap
+| Symptom | Ursache | Lösung |
+|---|---|---|
+| Neue Version kommt nicht aufs Handy | Version nicht an allen drei Stellen erhöht, der Offline-Speicher bleibt alt | `package.json`, `APP_VERSION` in `sw.js` und `VERSION` in `src/ui/views/info.js` gleichsetzen (ein Test prüft das), dann veröffentlichen. In der App erscheint «Neue Version verfügbar», **Neu laden** tippen |
+| Zutaten-Foto geht offline nicht | Die Texterkennung wurde noch nie fürs Offline-Arbeiten geladen | Einmal im WLAN **Info, Für unterwegs vorbereiten** |
+| Profile weg nach Neuinstallation | Das iPhone löscht mit der App auch ihre Daten | **Profil, Sicherung laden** mit einer früher gespeicherten Sicherungs-Datei |
+| Profil-QR wird nicht gelesen | Mit der normalen Kamera gescannt statt in der App | In AllergyGuard **Profil-QR scannen** benutzen (die Home-Bildschirm-App hat einen eigenen Speicher) |
+| Vorlesen in falscher Sprache | Dem Gerät fehlt die Stimme | Einstellungen, Bedienungshilfen, Gesprochene Inhalte, Stimmen |
+| Ein Test schlägt fehl (`sw.test.js`) | Neue Datei in `src/` oder `data/` nicht in `sw.js` (Liste `PRECACHE`) eingetragen | Datei dort ergänzen |
+| Aktion «Tests & Veröffentlichen» rot | Ein Test oder der Schlüssel-Check schlägt an | Im Lauf die Fehlermeldung lesen, lokal `node --test` ausführen |
+
+## Nachbauen ohne KI
+
+Was du brauchst: [Node.js 22](https://nodejs.org) (nur zum Testen), [Python 3](https://www.python.org) (zum lokalen Starten, oder ein anderer einfacher Webserver), [Git](https://git-scm.com), einen Browser und für die Veröffentlichung ein GitHub-Konto. Die App selbst braucht keine Pakete und keinen Build.
+
+1. Das Repo holen. Im Terminal (am Mac das Programm «Terminal»):
+
+   ```bash
+   git clone https://github.com/GSB-Deleven/AllergyGuard.git
+   cd AllergyGuard
+   ```
+
+2. Die App lokal starten. Der Befehl startet einen kleinen Webserver, die App ist dann unter <http://localhost:8765> im Browser erreichbar:
+
+   ```bash
+   python3 -m http.server 8765
+   ```
+
+3. Die Tests laufen lassen (in einem zweiten Terminal im selben Ordner). Sie prüfen die Erkennung von Allergenen und müssen alle bestehen:
+
+   ```bash
+   node --test
+   ```
+
+4. Prüfen, dass kein Schlüssel oder Passwort im Code steht:
+
+   ```bash
+   node tools/check-secrets.mjs
+   ```
+
+5. Wörterliste ändern: Eigene Wörter gehören in `data/synonyms.manual.json`, danach die erzeugte Liste neu bauen und wieder testen:
+
+   ```bash
+   node tools/update-synonyms.mjs
+   node --test
+   ```
+
+6. Bilder für die Doku neu erzeugen (der Webserver aus Schritt 2 muss laufen, Playwright wird gebraucht):
+
+   ```bash
+   node tools/screenshots.mjs
+   ```
+
+7. Veröffentlichen: eigenes Repo anlegen, Dateien hochladen, unter Settings, Pages als Quelle «GitHub Actions» wählen. Die Datei `.github/workflows/ci-pages.yml` testet bei jedem Push und veröffentlicht von `main` die Ordner `src`, `data`, `vendor`, `css`, `fonts`, `icons` und die Dateien `index.html`, `manifest.webmanifest`, `sw.js`. Die ausführliche Klick-Anleitung steht in [docs/ANLEITUNG.md](docs/ANLEITUNG.md).
+
+## Begriffe
+
+| Wort | Bedeutung |
+|---|---|
+| PWA | Webseite, die sich wie eine App auf den Home-Bildschirm legen lässt und offline läuft |
+| Service Worker (`sw.js`) | Hilfsprogramm im Browser, das Dateien zwischenspeichert, damit die App offline läuft |
+| Open Food Facts | freie Datenbank mit Produktdaten und Zutatenlisten, gepflegt von Freiwilligen |
+| OCR / Texterkennung | Programm, das aus einem Foto den Text liest (hier Tesseract.js, direkt auf dem Handy) |
+| Wörterliste (`data/`) | Liste von Wörtern in vielen Sprachen, die Milch und andere Allergene bedeuten |
+| Spuren | «Kann Spuren von … enthalten»: Hinweis auf mögliche Verunreinigung |
+| GitHub Pages | Gratis-Webhosting von GitHub für die App |
+| Action | Automatik auf GitHub, die bei einem Push Tests und Veröffentlichung erledigt |
+| Beta | Allergene ausser Milch und Laktose: Wortlisten noch nicht vollständig |
+
+## Aufbau des Repos
+
+| Ort | Inhalt |
+|---|---|
+| `index.html`, `manifest.webmanifest`, `sw.js` | Startseite, App-Beschreibung, Offline-Speicher |
+| `src/core/` | Prüflogik: `matcher.js`, `normalize.js`, `lexicon.js`, `allergens.js`, `card.js`, `places.js`, `profile.js` |
+| `src/services/` | Anbindung an Open Food Facts (`openFoodFacts.js`) und Texterkennung (`ocr.js`) |
+| `src/storage/`, `src/ui/` | Speichern auf dem Handy und die Oberfläche (Ansichten in `src/ui/views/`) |
+| `data/` | Wörterlisten (`synonyms.manual.json`, `synonyms.generated.json`), Regionen, Allergie-Karten in `cards/` (11 Sprachen) |
+| `css/`, `fonts/`, `icons/` | Aussehen, Schriften, App-Symbole |
+| `vendor/` | mitgelieferte Bibliotheken (Tesseract.js, ZXing), nie von einem CDN |
+| `tests/` | automatische Tests (`node --test`), Testdaten in `tests/fixtures/` |
+| `tools/` | Hilfsskripte: Wörterliste bauen, Bilder erzeugen, Schlüssel-Check |
+| `docs/` | `ANLEITUNG.md` (Einrichten), `ARCHITEKTUR.md`, `docs/screenshots/` (Beispielbilder), `docs/wiki/` (Wiki-Seiten) |
+| `.github/workflows/` | Tests und Veröffentlichung, Labels, Wiki-Abgleich, Portal |
+| `CLAUDE.md` | Regeln und Entscheidungen für die KI-Assistenz |
+
+## Verlauf und Links
+
+- Änderungsverlauf: [docs/wiki/Aenderungsprotokoll.md](docs/wiki/Aenderungsprotokoll.md) (auch im [Wiki](https://github.com/GSB-Deleven/AllergyGuard/wiki)).
+- Technik im Detail: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
+- Offene Aufgaben: [Roadmap-Issue #1](https://github.com/GSB-Deleven/AllergyGuard/issues/1) und alle [Issues](https://github.com/GSB-Deleven/AllergyGuard/issues).
+- Zentraler Index aller KI-Arbeiten (privat): Repo `GSB-Deleven/ki-doku`.
+
+## Mehr über AllergyGuard
+
+### Warum es AllergyGuard gibt
+
+AllergyGuard entstand im Alltag einer Familie mit einem Kind mit **Milcheiweiss-Allergie**. Jede Packung umdrehen, jede Zutatenliste Wort für Wort lesen und im Ausland raten, ob *suero lácteo*, *latticello* oder *γάλα* Milch bedeutet: Das kostet Nerven. Dazu kommt, dass sich die Empfindlichkeit ändern kann. Eine Zeit lang sind sogar Spuren tabu, später sind sie okay.
+
+AllergyGuard nimmt diese Arbeit ab. Es ist ehrlich, wenn es etwas nicht weiss, und zeigt immer, **warum** es zu seinem Ergebnis kommt.
+
+### 🗺️ Roadmap
 
 Den aktuellen Stand gibt es jederzeit in [📍 Roadmap – wo stehen wir?](https://github.com/GSB-Deleven/AllergyGuard/issues/1).
 
@@ -94,7 +230,7 @@ Den aktuellen Stand gibt es jederzeit in [📍 Roadmap – wo stehen wir?](https
 - [ ] **Phase 4: Speisekarten-Scanner:** ganze Karte fotografieren, Ampel pro Gericht
 
 <a id="faq"></a>
-## ❓ Häufige Fragen
+### ❓ Häufige Fragen
 
 <details>
 <summary><b>Kostet die App etwas?</b></summary>
@@ -164,7 +300,7 @@ Weil sie keine Milch enthält. Die App kennt solche Doppelgänger (Kokosmilch, K
 Das iPhone nutzt die installierten Stimmen. Unter **Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen** kannst du weitere Sprachen gratis laden.
 </details>
 
-## 🤝 Mitmachen
+### 🤝 Mitmachen
 
 Du brauchst keine Programmierkenntnisse, um zu helfen:
 
@@ -175,7 +311,7 @@ Du brauchst keine Programmierkenntnisse, um zu helfen:
 
 Für Entwickler: [Wiki → Für Entwickler](https://github.com/GSB-Deleven/AllergyGuard/wiki/Fuer-Entwickler) und [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
 
-## ⚖️ Hinweis & Lizenz
+### ⚖️ Hinweis & Lizenz
 
 AllergyGuard ist ein privates Open-Source-Projekt und **kein Medizinprodukt**. Es ersetzt weder den Blick auf die Verpackung noch ärztlichen Rat.
 
